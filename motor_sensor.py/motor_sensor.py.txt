@@ -1,0 +1,36 @@
+import time
+import random
+import json
+from datetime import datetime
+
+def leer_sensores_motor(motor_id="MOTOR-BOMBA-01"):
+    # Simula condiciones normales con ligeras variaciones
+    temperatura = round(random.uniform(55.0, 78.0), 2)  # Grados Celsius
+    vibracion = round(random.uniform(1.2, 4.8), 2)      # mm/s (Norma ISO 10816)
+    corriente = round(random.uniform(14.5, 16.2), 2)    # Amperios
+
+    # Simula una falla aleatoria (15% de probabilidad)
+    estado = "NORMAL"
+    if random.random() < 0.15:
+        vibracion = round(random.uniform(7.5, 11.2), 2)
+        temperatura = round(random.uniform(85.0, 98.0), 2)
+        estado = "ALERTA_CRITICA"
+
+    payload = {
+        "timestamp": datetime.now().isoformat(),
+        "device_id": motor_id,
+        "metrics": {
+            "temperature_c": temperatura,
+            "vibration_mms": vibracion,
+            "current_a": corriente
+        },
+        "status": estado
+    }
+    return payload
+
+if __name__ == "__main__":
+    print("Iniciando telemetría industrial (Presiona Ctrl+C para detener)...")
+    while True:
+        datos = leer_sensores_motor()
+        print(json.dumps(datos, indent=2))
+        time.sleep(2)
